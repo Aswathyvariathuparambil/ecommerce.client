@@ -65,11 +65,8 @@ export const updateOrderStatus = async (
 ) => {
   const response = await api.put(
     `/Order/${id}/status`,
-    status,
     {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      status: status,
     }
   );
 
@@ -86,3 +83,12 @@ export const deleteOrder = async (
 
   return response.data;
 };
+export const getDashboardStats =
+  async () => {
+    const response =
+      await api.get(
+        "/Order/dashboard/stats"
+      );
+
+    return response.data;
+  };

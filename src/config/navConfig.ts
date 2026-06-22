@@ -3,6 +3,7 @@ export const navConfig = {
     { name: "Dashboard", path: "/admin" },
     { name: "Products", path: "/admin/products" },
     { name: "Categories", path: "/admin/categories" },
+    { name: "Orders", path: "/admin/orders" },
   ],
 
   customer: [

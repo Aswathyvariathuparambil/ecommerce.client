@@ -1,176 +1,179 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { getDashboardStats, getAllOrders }
+  from "../../services/orderService";
 
-interface DashboardStats {
-  totalProducts: number;
-  totalCategories: number;
-  totalUsers: number;
-  totalOrders: number;
-}
-
-function AdminDashboard() {
-
-  const navigate = useNavigate();
-  const [stats, setStats] = useState<DashboardStats>({
-    totalProducts: 0,
-    totalCategories: 0,
-    totalUsers: 0,
-    totalOrders: 0,
-  });
-
+function Dashboard() {
+  const [stats, setStats] =
+    useState<any>(null);
+  const [recentOrders, setRecentOrders] = useState<any[]>([]);  
   useEffect(() => {
-    // Replace with API call later
-    setStats({
-      totalProducts: 125,
-      totalCategories: 12,
-      totalUsers: 450,
-      totalOrders: 890,
-    });
+    loadStats();
   }, []);
 
-  return (
-    <div className="p-6 min-h-screen bg-gray-100">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">
-          Admin Dashboard
-        </h1>
+  const loadStats = async () => {
+    try{
+      const data =
+      await getDashboardStats();
+      const ordersData =
+      await getAllOrders();
+    setStats(data);
+     setRecentOrders(
+      ordersData
+        .sort(
+          (a: any, b: any) =>
+            new Date(b.createdAt).getTime() -
+            new Date(a.createdAt).getTime()
+        )
+        .slice(0, 5)
+    );
+  } catch (error) {
+    console.error(error);
+  }};
 
-        <p className="text-gray-600 mt-2">
-          Welcome back, Admin 👋
-        </p>
+  if (!stats)
+    return (
+      <div className="p-6">
+        Loading...
       </div>
+    );
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-gray-500">
-             
-            Products
-          </h2>
+return (
+  <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-black p-8">
+    <h1 className="text-5xl font-bold text-white mb-10">
+      Admin Dashboard
+    </h1>
 
-          <p className="text-3xl font-bold mt-2">
-            {stats.totalProducts}
-          </p>
-        </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-gray-500">
-            Categories
-          </h2>
-
-          <p className="text-3xl font-bold mt-2">
-            {stats.totalCategories}
-          </p>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-gray-500">
-            Users
-          </h2>
-
-          <p className="text-3xl font-bold mt-2">
-            {stats.totalUsers}
-          </p>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-gray-500">
+      {/* Orders */}
+      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-6 shadow-2xl hover:scale-105 transition-all duration-300">
+        <div className="flex justify-between items-center">
+          <h2 className="text-gray-300 text-lg">
             Orders
           </h2>
 
-          <p className="text-3xl font-bold mt-2">
-            {stats.totalOrders}
-          </p>
+          <span className="text-3xl">📦</span>
         </div>
+
+        <p className="text-5xl font-bold text-white mt-4">
+          {stats.totalOrders}
+        </p>
       </div>
 
-      {/* Quick Actions */}
-      <div className="mt-10">
-        <h2 className="text-xl font-semibold mb-4">
-          Quick Actions
-        </h2>
-
-        <div className="flex flex-wrap gap-4">
-          <button className="bg-blue-600 text-white px-5 py-3 rounded hover:bg-blue-700" onClick={() => navigate("/admin/products")}>
-            Add Product
-          </button>
-
-          <button className="bg-green-600 text-white px-5 py-3 rounded hover:bg-green-700" onClick={() => navigate("/admin/categories")}>
-            Add Category
-          </button>
-
-          <button className="bg-purple-600 text-white px-5 py-3 rounded hover:bg-purple-700" onClick={() => navigate("/admin/orders")}>
-            View Orders
-          </button>
-
-          <button className="bg-orange-600 text-white px-5 py-3 rounded hover:bg-orange-700" onClick={() => navigate("/admin/users")}>
-            Manage Users
-          </button>
-        </div>
-      </div>
-
-      {/* Recent Orders */}
-      <div className="mt-10 bg-white rounded-lg shadow">
-        <div className="p-4 border-b">
-          <h2 className="text-xl font-semibold">
-            Recent Orders
+      {/* Products */}
+      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-6 shadow-2xl hover:scale-105 transition-all duration-300">
+        <div className="flex justify-between items-center">
+          <h2 className="text-gray-300 text-lg">
+            Products
           </h2>
+
+          <span className="text-3xl">🛍️</span>
         </div>
 
-        <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="p-3 text-left">
-                Order ID
-              </th>
-
-              <th className="p-3 text-left">
-                Customer
-              </th>
-
-              <th className="p-3 text-left">
-                Amount
-              </th>
-
-              <th className="p-3 text-left">
-                Status
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr className="border-t">
-              <td className="p-3">#1001</td>
-              <td className="p-3">John</td>
-              <td className="p-3">₹2,500</td>
-              <td className="p-3 text-green-600">
-                Delivered
-              </td>
-            </tr>
-
-            <tr className="border-t">
-              <td className="p-3">#1002</td>
-              <td className="p-3">Alice</td>
-              <td className="p-3">₹1,200</td>
-              <td className="p-3 text-yellow-600">
-                Pending
-              </td>
-            </tr>
-
-            <tr className="border-t">
-              <td className="p-3">#1003</td>
-              <td className="p-3">David</td>
-              <td className="p-3">₹3,000</td>
-              <td className="p-3 text-blue-600">
-                Shipped
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <p className="text-5xl font-bold text-white mt-4">
+          {stats.totalProducts}
+        </p>
       </div>
-    </div>
-  );
-}
 
-export default AdminDashboard;
+      {/* Revenue */}
+      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-6 shadow-2xl hover:scale-105 transition-all duration-300">
+        <div className="flex justify-between items-center">
+          <h2 className="text-gray-300 text-lg">
+            Revenue
+          </h2>
+
+          <span className="text-3xl">💰</span>
+        </div>
+
+        <p className="text-5xl font-bold text-green-400 mt-4">
+          ₹{stats.totalRevenue.toLocaleString()}
+        </p>
+      </div>
+
+      {/* Users */}
+      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-6 shadow-2xl hover:scale-105 transition-all duration-300">
+        <div className="flex justify-between items-center">
+          <h2 className="text-gray-300 text-lg">
+            Users
+          </h2>
+
+          <span className="text-3xl">👥</span>
+        </div>
+
+        <p className="text-5xl font-bold text-white mt-4">
+          {stats.totalUsers}
+        </p>
+      </div>
+    
+    </div>
+<div className="mt-10 backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-6 shadow-2xl">
+  <h2 className="text-2xl font-bold text-white mb-6">
+    Recent Orders
+  </h2>
+
+  <table className="w-full text-white">
+    <thead>
+      <tr className="border-b border-white/20">
+        <th className="text-left p-3">
+          Order ID
+        </th>
+
+        <th className="text-left p-3">
+          Total
+        </th>
+
+        <th className="text-left p-3">
+          Status
+        </th>
+
+        <th className="text-left p-3">
+          Date
+        </th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {recentOrders.map((order) => (
+        <tr
+          key={order.id}
+          className="border-b border-white/10 hover:bg-white/5"
+        >
+          <td className="p-3">
+            #{order.id}
+          </td>
+
+          <td className="p-3">
+            ₹{order.totalAmount}
+          </td>
+
+          <td className="p-3">
+            <span
+              className={`px-3 py-1 rounded-full text-sm ${
+                order.status === "Delivered"
+                  ? "bg-green-500/20 text-green-300"
+                  : order.status === "Shipped"
+                  ? "bg-blue-500/20 text-blue-300"
+                  : order.status === "Cancelled"
+                  ? "bg-red-500/20 text-red-300"
+                  : "bg-yellow-500/20 text-yellow-300"
+              }`}
+            >
+              {order.status}
+            </span>
+          </td>
+
+          <td className="p-3">
+            {new Date(
+              order.createdAt
+            ).toLocaleDateString()}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+    
+  </div>
+);
+}
+export default Dashboard;

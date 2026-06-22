@@ -15,7 +15,7 @@ import Orders from "../pages/Profile/Orders";
 import Dashboard from "../pages/Admin/Dashboard";
 import Categories from "../pages/Admin/Categories";
 import Products from "../pages/Admin/Products";
-
+import AdOrders from "../pages/Admin/Orders";
 // Guards
 import ProtectedRoute from "./ProtectedRoute";
 import AdminRoute from "./AdminRoute";
@@ -99,8 +99,17 @@ export default function AppRoutes() {
           <AdminRoute>
             <Products />
           </AdminRoute>
+      
         }
       />
+      <Route
+  path="/admin/orders"
+  element={
+    <AdminRoute>
+      <AdOrders />
+    </AdminRoute>
+  }
+/>
     </Routes>
   );
 }

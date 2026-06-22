@@ -38,6 +38,7 @@ const isGuest = role === null;
               <Link to="/admin">Dashboard</Link>
               <Link to="/admin/categories">Categories</Link>
               <Link to="/admin/products">Products</Link>
+              <Link to="/admin/orders">Orders</Link>
             </>
           )}
           {isGuest && (
